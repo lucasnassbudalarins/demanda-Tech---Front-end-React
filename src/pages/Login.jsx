@@ -84,7 +84,6 @@ export default function Login() {
     <div className="acesso">
       <PainelMarca />
       <section className="acesso-formulario">
-        <span className="acesso-ambiente">Ambiente local</span>
         <form className="formulario-acesso" onSubmit={enviar} noValidate>
           <h2>Bem-vindo de volta</h2>
           <p className="subtitulo">Entre com sua matrícula para acessar o DemandaTech.</p>

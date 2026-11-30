@@ -252,9 +252,6 @@ export default function DetalheDemanda() {
 
           <section className="cartao">
             <h2 className="titulo-cartao">Estorno da demanda</h2>
-            <p className="texto-cartao">
-              Precisa reverter um atendimento indevido? Registre o motivo para manter a rastreabilidade.
-            </p>
             {podeEstorno ? (
               <Link to={`/estornos?novo=${d.idDemanda}`} className="btn btn-secundario">
                 <Icone nome="estorno" /> Registrar estorno

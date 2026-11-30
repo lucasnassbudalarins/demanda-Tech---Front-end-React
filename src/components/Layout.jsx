@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import Icone from './Icone'
-import { Modal } from './Modal'
 import { Avatar } from './ui'
 import { PERFIL, ehAdmin, ehGestor } from '../utils/regras'
 
@@ -21,19 +20,6 @@ function itensMenu(usuario) {
     { para: '/demandas/nova', rotulo: 'Nova solicitação', icone: 'mais' },
     { para: '/estornos', rotulo: 'Estornos', icone: 'estorno' },
   ]
-}
-
-function cartaoArea(usuario) {
-  switch (usuario?.perfil) {
-    case 'ADMINISTRADOR':
-      return ['Área do administrador', 'Gestão da operação e dos cadastros internos.']
-    case 'GERENTE':
-      return ['Área do gerente', 'Acompanhe as demandas e a equipe do seu departamento.']
-    case 'FUNCIONARIO':
-      return ['Portal do técnico', 'Atenda as demandas atribuídas a você e acompanhe as suas solicitações.']
-    default:
-      return ['Portal do funcionário', 'Acompanhe suas solicitações e as que envolvem você.']
-  }
 }
 
 const SECOES = {
@@ -58,7 +44,6 @@ export default function Layout() {
   const navegar = useNavigate()
   const [menuAberto, setMenuAberto] = useState(false)
   const [contaAberta, setContaAberta] = useState(false)
-  const [ajudaAberta, setAjudaAberta] = useState(false)
   const refConta = useRef(null)
 
   useEffect(() => {
@@ -72,8 +57,6 @@ export default function Layout() {
     document.addEventListener('mousedown', fora)
     return () => document.removeEventListener('mousedown', fora)
   }, [contaAberta])
-
-  const [tituloArea, textoArea] = cartaoArea(usuario)
 
   async function encerrar() {
     await sair()
@@ -99,19 +82,6 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-
-        <div className="cartao-area">
-          <Icone nome="escudo" tamanho={18} />
-          <strong>{tituloArea}</strong>
-          <span>{textoArea}</span>
-        </div>
-
-        <div className="barra-rodape">
-          <button type="button" className="link-ajuda" onClick={() => setAjudaAberta(true)}>
-            <Icone nome="ajuda" tamanho={16} /> Precisa de ajuda?
-          </button>
-          <span>DemandaTech · versão 1.0</span>
-        </div>
       </aside>
       <div className="sombra-menu" onClick={() => setMenuAberto(false)} />
 
@@ -166,30 +136,7 @@ export default function Layout() {
         <main className="conteudo">
           <Outlet />
         </main>
-        <footer className="rodape-pagina">
-          <span>DemandaTech · TI mais próxima de você</span>
-          <span>Ambiente local</span>
-        </footer>
       </div>
-
-      <Modal aberto={ajudaAberta} titulo="Como funciona o DemandaTech" aoFechar={() => setAjudaAberta(false)} largura={520}>
-        <ul className="lista-ajuda">
-          <li>
-            <strong>Toda demanda é de TI.</strong> Ao criar, o sistema escolhe o técnico com menos demandas pendentes.
-          </li>
-          <li>
-            <strong>Só quem criou</strong> pode editar ou excluir a demanda.
-          </li>
-          <li>
-            <strong>Só o técnico responsável</strong> muda o status: Aberta → Aguardando → Resolvida (ou Cancelada). O
-            status nunca volta.
-          </li>
-          <li>
-            <strong>Estorno:</strong> só quem criou a demanda registra, e só depois de ela estar resolvida.
-          </li>
-          <li>Para redefinir a senha, procure o administrador do sistema.</li>
-        </ul>
-      </Modal>
     </div>
   )
 }

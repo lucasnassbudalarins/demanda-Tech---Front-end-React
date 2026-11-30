@@ -317,9 +317,10 @@ export default function Cadastros() {
 
   const departamentos = useCarregar(() => authApi.departamentos(), [])
   const lista = useCarregar(
-    () => cfg.api.listar({ pagina, busca: buscaAtrasada, perfil, idDepartamento }),
+    () => cfg.api.listar({ pagina, busca: buscaAtrasada, perfil, idDepartamento }).then((dados) => ({ ...dados, aba })),
     [aba, pagina, buscaAtrasada, perfil, idDepartamento],
   )
+  const dadosDaAba = lista.dados?.aba === aba ? lista.dados : null
 
   function trocarAba(nova) {
     setAba(nova)
@@ -375,8 +376,8 @@ export default function Cadastros() {
     return podeAlterar(item) && String(item.matricula) !== String(usuario.matricula)
   }
 
-  const itens = lista.dados?.content ?? []
-  const total = lista.dados?.page?.totalElements ?? 0
+  const itens = dadosDaAba?.content ?? []
+  const total = dadosDaAba?.page?.totalElements ?? 0
   const listaDepartamentos = departamentos.dados || []
   const somenteLeitura = selecao?.modo === 'ver'
   const itemSelecionado = selecao?.item
@@ -460,7 +461,7 @@ export default function Cadastros() {
           <section className="cartao sem-respiro">
             {lista.erro ? (
               <ErroCarregamento mensagem={lista.erro} aoTentar={lista.recarregar} />
-            ) : lista.carregando && !lista.dados ? (
+            ) : !dadosDaAba ? (
               <Carregando />
             ) : total === 0 ? (
               <EstadoVazio titulo="Nenhum registro encontrado." />
@@ -556,7 +557,7 @@ export default function Cadastros() {
                     </tbody>
                   </table>
                 </div>
-                <Paginacao pagina={lista.dados.page} aoMudar={setPagina} rotulo={total === 1 ? cfg.singular : cfg.plural} />
+                <Paginacao pagina={dadosDaAba.page} aoMudar={setPagina} rotulo={total === 1 ? cfg.singular : cfg.plural} />
               </>
             )}
           </section>
@@ -605,7 +606,7 @@ export default function Cadastros() {
         )}
       </div>
 
-      {lista.dados && (
+      {dadosDaAba && (
         <p className="nota-rodape">{plural(total, cfg.singular + ' cadastrado', cfg.plural + ' cadastrados')}</p>
       )}
 

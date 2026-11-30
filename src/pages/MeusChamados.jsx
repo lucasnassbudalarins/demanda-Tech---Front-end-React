@@ -16,7 +16,7 @@ import {
 } from '../components/ui'
 import { useAtrasado, useCarregar } from '../hooks/useCarregar'
 import { useDetalhesDemandas } from '../hooks/useDetalhesDemandas'
-import { numero, plural, primeiroNome } from '../utils/formato'
+import { numero, primeiroNome } from '../utils/formato'
 import { LISTA_STATUS, STATUS, vinculo } from '../utils/regras'
 import { Abertura } from './Demandas'
 
@@ -161,14 +161,6 @@ export default function MeusChamados() {
           </>
         )}
       </section>
-      {total > 0 && (
-        <p className="nota-rodape">
-          {plural(total, 'chamado', 'chamados')} ·{' '}
-          {tecnico
-            ? 'Você vê as demandas atribuídas a você e as que você criou.'
-            : 'Você vê somente solicitações criadas por você ou que envolvem sua matrícula.'}
-        </p>
-      )}
     </>
   )
 }
