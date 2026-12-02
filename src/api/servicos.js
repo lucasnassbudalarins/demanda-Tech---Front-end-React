@@ -61,6 +61,7 @@ export const estornosApi = {
   buscar: (id) => http.get(`/estornos/${id}`),
   criar: (idDemanda, justificativa) => http.post('/estornos', { justificativa, idDemanda: Number(idDemanda) }),
   editar: (id, justificativa) => http.put(`/estornos/${id}`, { justificativa }),
+  alterarStatus: (id, status) => http.patch(`/estornos/${id}/status`, { status }),
   remover: (id) => http.delete(`/estornos/${id}`),
 }
 

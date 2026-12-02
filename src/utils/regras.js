@@ -39,6 +39,7 @@ export const podeEditarDemanda = criouDemanda
 export const podeExcluirDemanda = criouDemanda
 export const podeAlterarStatus = (d, u) => ehResponsavel(d, u) && !statusFinal(d?.status)
 export const podeRegistrarEstorno = (d, u) => criouDemanda(d, u) && d?.status === 'RESOLVIDA'
+export const podeAlterarStatusEstorno = (e, u) => mesma(e?.matriculaResponsavel, u?.matricula) && !statusFinal(e?.status)
 export const podeAlterarEstorno = (e, u) => ehAdmin(u) || mesma(e?.matriculaCriador, u?.matricula)
 
 export function vinculo(d, u) {

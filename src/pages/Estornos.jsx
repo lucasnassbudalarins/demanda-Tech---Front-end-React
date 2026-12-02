@@ -16,10 +16,11 @@ import {
   EstadoVazio,
   Paginacao,
   Selecao,
+  StatusEtiqueta,
 } from '../components/ui'
 import { useAtrasado, useCarregar } from '../hooks/useCarregar'
 import { codigoEstorno, data, dataCurta, doisDigitos, hora, nomeDoMes, plural } from '../utils/formato'
-import { podeAlterarEstorno } from '../utils/regras'
+import { STATUS, podeAlterarEstorno, podeAlterarStatusEstorno, proximosStatus } from '../utils/regras'
 
 // Limite real do backend (EstornoDemandaCriarDTO: @Size(max = 50)).
 const MAX_JUSTIFICATIVA = 50
@@ -73,6 +74,18 @@ function PainelEstorno({ selecao, usuario, aoFechar, aoMudar }) {
       const salvo = novo ? await estornosApi.criar(idDemanda, texto) : await estornosApi.editar(e.idEstorno, texto)
       avisos.sucesso(`Estorno ${codigoEstorno(salvo.idEstorno)} ${novo ? 'registrado' : 'atualizado'}.`)
       aoMudar({ modo: 'ver', id: salvo.idEstorno })
+    } catch (falha) {
+      avisos.erro(falha.message)
+      setEnviando(false)
+    }
+  }
+
+  async function mudarStatus(novo) {
+    setEnviando(true)
+    try {
+      await estornosApi.alterarStatus(e.idEstorno, novo)
+      avisos.sucesso(`Status do estorno alterado para ${STATUS[novo].rotulo}.`)
+      aoMudar({ modo: 'ver', id: e.idEstorno })
     } catch (falha) {
       avisos.erro(falha.message)
       setEnviando(false)
@@ -170,6 +183,22 @@ function PainelEstorno({ selecao, usuario, aoFechar, aoMudar }) {
               autoFocus={editando}
             />
           </Campo>
+
+          {e && (
+            <div className="caixa-vinculo">
+              <span>Status</span>
+              <StatusEtiqueta status={e.status} />
+              {podeAlterarStatusEstorno(e, usuario) && (
+                <div className="acoes">
+                  {proximosStatus(e.status).map((s) => (
+                    <button key={s} type="button" className="btn btn-secundario" disabled={enviando} onClick={() => mudarStatus(s)}>
+                      {STATUS[s].rotulo}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
           {e && (
             <p className="nota">
@@ -339,6 +368,7 @@ export default function Estornos() {
                       <tr>
                         <th>ID / Demanda</th>
                         <th>Técnico</th>
+                        <th>Status</th>
                         <th>Data</th>
                         <th className="coluna-acoes">Ações</th>
                       </tr>
@@ -360,6 +390,9 @@ export default function Estornos() {
                               </span>
                             </td>
                             <td>{e.responsavel || '—'}</td>
+                            <td>
+                              <StatusEtiqueta status={e.status} />
+                            </td>
                             <td className="texto-nowrap">
                               {dataCurta(e.data)} · {hora(e.hora)}
                             </td>

@@ -2,10 +2,14 @@ import { useState } from 'react'
 import { authApi, painelApi } from '../api/servicos'
 import Icone from '../components/Icone'
 import { Cabecalho, Carregando, ErroCarregamento, EstadoVazio, Indicador, Selecao } from '../components/ui'
+import { useAuth } from '../auth/AuthContext'
 import { useCarregar } from '../hooks/useCarregar'
+import { ehGerente } from '../utils/regras'
 import { dataHora, doisDigitos, numero, percentual, plural } from '../utils/formato'
 
 export default function Relatorios() {
+  const { usuario } = useAuth()
+  const gerente = ehGerente(usuario)
   const [inicio, setInicio] = useState('')
   const [fim, setFim] = useState('')
   const [idDepartamento, setIdDepartamento] = useState('')
@@ -143,55 +147,57 @@ export default function Relatorios() {
             </section>
           </div>
 
-          <section className="cartao sem-respiro">
-            <div className="cartao-topo">
-              <div>
-                <h2>Top 10 · Funcionários mais produtivos</h2>
-                <p>Classificação por demandas concluídas no período, em ordem decrescente.</p>
+          {!gerente && (
+            <section className="cartao sem-respiro">
+              <div className="cartao-topo">
+                <div>
+                  <h2>Top 10 · Funcionários mais produtivos</h2>
+                  <p>Classificação por demandas concluídas no período, em ordem decrescente.</p>
+                </div>
               </div>
-            </div>
-            {r.maisProdutivos.length === 0 ? (
-              <EstadoVazio titulo="Nenhuma demanda concluída no período." />
-            ) : (
-              <div className="tabela-rolagem">
-                <table className="tabela">
-                  <thead>
-                    <tr>
-                      <th>Posição</th>
-                      <th>Funcionário</th>
-                      <th>Departamento</th>
-                      <th>Concluídas</th>
-                      <th>Pendências atuais</th>
-                      <th>Estornos</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {r.maisProdutivos.map((f) => (
-                      <tr key={f.matricula}>
-                        <td>
-                          <span className={`posicao-ranking ${f.posicao <= 3 ? 'podio' : ''}`}>{doisDigitos(f.posicao)}</span>
-                        </td>
-                        <td className="titulo-linha-inline">{f.nome}</td>
-                        <td>{f.departamento}</td>
-                        <td className="numero-destaque">{numero(f.concluidas)}</td>
-                        <td>{numero(f.pendencias)}</td>
-                        <td>{numero(f.estornos)}</td>
+              {r.maisProdutivos.length === 0 ? (
+                <EstadoVazio titulo="Nenhuma demanda concluída no período." />
+              ) : (
+                <div className="tabela-rolagem">
+                  <table className="tabela">
+                    <thead>
+                      <tr>
+                        <th>Posição</th>
+                        <th>Funcionário</th>
+                        <th>Departamento</th>
+                        <th>Concluídas</th>
+                        <th>Pendências atuais</th>
+                        <th>Estornos</th>
                       </tr>
-                    ))}
-                  </tbody>
-                  <tfoot>
-                    <tr>
-                      <td colSpan={3}>Total da equipe</td>
-                      <td colSpan={3} className="alinhado-direita">
-                        {numero(totais.concluidas)} concluídas · {numero(totais.pendencias)} pendências ·{' '}
-                        {numero(totais.estornos)} estornos
-                      </td>
-                    </tr>
-                  </tfoot>
-                </table>
-              </div>
-            )}
-          </section>
+                    </thead>
+                    <tbody>
+                      {r.maisProdutivos.map((f) => (
+                        <tr key={f.matricula}>
+                          <td>
+                            <span className={`posicao-ranking ${f.posicao <= 3 ? 'podio' : ''}`}>{doisDigitos(f.posicao)}</span>
+                          </td>
+                          <td className="titulo-linha-inline">{f.nome}</td>
+                          <td>{f.departamento}</td>
+                          <td className="numero-destaque">{numero(f.concluidas)}</td>
+                          <td>{numero(f.pendencias)}</td>
+                          <td>{numero(f.estornos)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                    <tfoot>
+                      <tr>
+                        <td colSpan={3}>Total da equipe</td>
+                        <td colSpan={3} className="alinhado-direita">
+                          {numero(totais.concluidas)} concluídas · {numero(totais.pendencias)} pendências ·{' '}
+                          {numero(totais.estornos)} estornos
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              )}
+            </section>
+          )}
         </div>
       )}
     </>

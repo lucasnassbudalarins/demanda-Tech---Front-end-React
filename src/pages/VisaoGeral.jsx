@@ -57,7 +57,7 @@ export default function VisaoGeral() {
             />
           </div>
 
-          <div className="grade-painel">
+          <div className="grade-painel" style={gerente ? { gridTemplateColumns: "minmax(0, 1fr)" } : undefined}>
             <section className="cartao sem-respiro">
               <div className="cartao-topo">
                 <div>
@@ -105,30 +105,32 @@ export default function VisaoGeral() {
               )}
             </section>
 
-            <section className="cartao">
-              <h2 className="titulo-cartao">Relatório 10 melhores funcionários</h2>
-              <div className="ranking-cabecalho">
-                <span>{gerente ? 'Funcionário' : 'Técnico responsável'}</span>
-                <span>{gerente ? 'Abertas' : 'Na fila'}</span>
-              </div>
-              {carregando ? (
-                <Carregando />
-              ) : ranking.length === 0 ? (
-                <EstadoVazio titulo="Sem dados para o ranking." />
-              ) : (
-                <ul className="ranking">
-                  {ranking.map((r) => (
-                    <li key={r.matricula}>
-                      <span className="ranking-nome">{r.nome}</span>
-                      <span className="barra">
-                        <span style={{ width: `${(r.qtdDemanda / maior) * 100}%` }} />
-                      </span>
-                      <strong>{r.qtdDemanda}</strong>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+            {!gerente && (
+              <section className="cartao">
+                <h2 className="titulo-cartao">Relatório 10 melhores funcionários</h2>
+                <div className="ranking-cabecalho">
+                  <span>{gerente ? 'Funcionário' : 'Técnico responsável'}</span>
+                  <span>{gerente ? 'Abertas' : 'Na fila'}</span>
+                </div>
+                {carregando ? (
+                  <Carregando />
+                ) : ranking.length === 0 ? (
+                  <EstadoVazio titulo="Sem dados para o ranking." />
+                ) : (
+                  <ul className="ranking">
+                    {ranking.map((r) => (
+                      <li key={r.matricula}>
+                        <span className="ranking-nome">{r.nome}</span>
+                        <span className="barra">
+                          <span style={{ width: `${(r.qtdDemanda / maior) * 100}%` }} />
+                        </span>
+                        <strong>{r.qtdDemanda}</strong>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            )}
           </div>
         </>
       )}
